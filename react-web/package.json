@@ -2,6 +2,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "axios": "^1.22.0",
+    "cors": "^2.8.6",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
