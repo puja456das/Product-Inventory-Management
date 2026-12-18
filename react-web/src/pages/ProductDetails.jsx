@@ -1,0 +1,17 @@
+import { useEffect, useState } from "react";
+import { ArrowLeft, Pencil, Package, Boxes, IndianRupee } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import Loader from "../components/Loader";
+import StatusBadge from "../components/StatusBadge";
+import { productService } from "../services/productService";
+import { currency, getStockStatus } from "../utils/format";
+import { getErrorMessage } from "../services/api";
+import PageHeader from "../components/PageHeader";
+import { categoryService } from "../services/categoryService";
+export default function ProductDetails() {
+ const {id}=useParams();const [product,setProduct]=useState(null);const [categoryName,setCategoryName]=useState("");const [loading,setLoading]=useState(true);const [error,setError]=useState("");
+ useEffect(()=>{(async()=>{try{const [productResult,categoriesResult]=await Promise.all([productService.getById(id),categoryService.getAll()]);const data=productResult.data.product||productResult.data;setProduct(data);const categories=Array.isArray(categoriesResult.data)?categoriesResult.data:(categoriesResult.data?.data||[]);setCategoryName(categories.find(category=>String(category.id||category._id)===String(data.categoryId||data.category?.id||data.category?._id))?.name||"");}catch(e){setError(getErrorMessage(e));}finally{setLoading(false);}})();},[id]);
+ if(loading)return <Loader/>;if(error||!product)return <div className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error||"Product not found"}</div>;
+ const qty=product.quantity??product.stock??0;
+ return <div className="mx-auto max-w-4xl space-y-6"><Link to="/products" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500"><ArrowLeft size={16}/>Back to products</Link> <PageHeader accent="indigo" icon={Package} eyebrow="Product details" title={product.name} description={`SKU: ${product.sku||"—"}`} action={<Link to={`/products/${id}/edit`} className="btn-primary"><Pencil size={16}/>Edit product</Link>}/><div className="card p-6 md:p-8"><div className="flex items-center gap-4 border-b border-slate-100 pb-6">{product.image ? <img src={product.image} alt={product.name} className="h-24 w-24 rounded-2xl object-cover"/> : <div className="rounded-2xl bg-indigo-50 p-5 text-indigo-600"><Package size={32}/></div>}<div><h2 className="text-xl font-bold">{product.name}</h2><div className="mt-2"><StatusBadge status={getStockStatus(qty,product.reorderLevel)}/></div></div></div><div className="grid gap-6 py-7 sm:grid-cols-3"><div><p className="muted">Selling price</p><p className="mt-1 flex items-center gap-1 text-xl font-bold"><IndianRupee size={17}/>{Number(product.price||0).toLocaleString("en-IN")}</p></div><div><p className="muted">Available quantity</p><p className="mt-1 flex items-center gap-2 text-xl font-bold"><Boxes size={18}/>{qty} units</p></div><div><p className="muted">Category</p> <p className="mt-1 font-semibold">{product.category?.name||product.categoryName||categoryName||product.category||"Uncategorized"}</p></div></div><div className="border-t border-slate-100 pt-6"><h3 className="font-semibold">Description</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-500">{product.description||"No description provided."}</p></div><div className="mt-6 rounded-xl bg-slate-50 p-4 text-sm"><span className="text-slate-500">Reorder level: </span><b>{product.reorderLevel??10} units</b><span className="ml-6 text-slate-500">Total stock value: </span><b>{currency(Number(product.price||0)*Number(qty))}</b></div></div></div>;
+}

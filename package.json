@@ -1,0 +1,15 @@
+{
+  "name": "product-inventory-management",
+  "private": true,
+  "scripts": {
+    "dev:all": "concurrently -n api,web,mobile -c yellow,cyan,magenta \"npm --prefix react-web run server\" \"npm --prefix react-web run dev\" \"npm --prefix react-native run start\"",
+    "dev:web": "concurrently -n api,web -c yellow,cyan \"npm --prefix react-web run server\" \"npm --prefix react-web run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "dependencies": {
+    "expo": "^58.1.4",
+    "react-dom": "19.3.0"
+  }
+}
